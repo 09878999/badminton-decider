@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf7ed">
+<title>羽球决定器 · 今天打不打羽毛球？</title>
+<style>
+:root{--ink:#142f28;--paper:#fffdf4;--yellow:#ffdf55;--red:#ff613d;--mint:#70d7ac;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(#33493215 .85px,transparent 1px) 0 0/18px 18px,#faf8ee}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;background:none;font-weight:700;transition:transform .16s,box-shadow .16s,background .16s}
+:focus-visible{outline:3px solid #1866d3;outline-offset:5px}
+svg{display:block;flex-shrink:0}
+.icon{width:1.32em;height:1.32em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{width:min(1060px,89%);margin:auto;padding:clamp(24px,5.5vh,74px) 0 30px;container-type:inline-size}
+header,.brand,.date,.dialogtop,.row,.caption{display:flex;align-items:center}
+header,.row,.dialogtop{justify-content:space-between}
+header{margin-bottom:clamp(24px,3.9vh,44px)}
+.brand{font-size:clamp(21px,2.5cqw,27px);font-weight:1000;gap:10px;letter-spacing:.015em;-webkit-text-stroke:.65px}
+.brand svg{width:1.85em;height:1.6em}
+.outline{background:var(--paper);border:2px solid;border-radius:40px;padding:10px 18px;font-size:15px;box-shadow:1.5px 2.5px 0 var(--ink)}
+.hero,dialog{border:2.6px solid var(--ink);box-shadow:5px 6px 0 var(--ink);border-radius:28px}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--yellow);height:48cqw;transition:background .4s}
+.hero.rest{background:#caddff}
+.stage,.mascot,.grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
+.mascot{width:54.5%;left:auto;overflow:visible}
+.grain{z-index:2;opacity:.075;mix-blend-mode:multiply}
+.copy{position:absolute;top:0;bottom:0;left:6.4%;display:flex;align-items:flex-start;justify-content:center}
+.content{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;height:100%}
+.date{font-size:1.65cqw;gap:.73em;font-weight:700;letter-spacing:.035em}
+.date i{width:.29em;height:.29em;border-radius:50%;background:currentColor}
+.date .icon{margin-right:-.27em}
+h1{font-size:7.36cqw;letter-spacing:.023em;margin:2.25cqw 0 4.3cqw;line-height:1.16;font-weight:1000;-webkit-text-stroke:.023em;transform:skew(-6deg);transform-origin:40% 70%;white-space:nowrap}
+.last{position:relative;display:table;margin-top:.05em}
+.swoosh{position:absolute;width:83%;height:.26em;left:-2%;bottom:-.21em;fill:#ff5631}
+#roll{font-size:2.35cqw;letter-spacing:.065em;background:var(--ink);color:#fffef3;gap:.67em;width:24cqw;height:6.95cqw;border:2.5px solid var(--ink);border-radius:1em;box-shadow:0 4px 0 var(--paper),0 6.5px 0 var(--ink)}
+#roll .icon{width:1.28em;height:1.28em}
+.caption{justify-content:center;gap:7px;margin:3.2cqw 0 0;color:#596b61;font-size:14px}
+.caption strong{color:var(--ink);font-size:16px}.caption span{margin-left:12px;padding-left:19px;border-left:1px solid #a3afa5}kbd{font:inherit;border-radius:6px;border:1.4px solid;padding:1px 9px 2px;background:var(--paper);box-shadow:0 1.5px}
+dialog{width:min(445px,90vw);max-height:84dvh;color:inherit;padding:25px;background:var(--paper)}
+dialog::backdrop{background:#0d241c69;backdrop-filter:blur(4px)}
+h2{font-size:23px;margin:0}
+#close{width:36px;height:36px;border-radius:50%;background:#edeee4}
+#history{max-height:48vh;overflow:auto;padding:0;list-style:none;margin:18px 0}
+.row{padding:16px 0;border-top:1px dashed #9ca89f;gap:8px}
+.row span{background:#bdf4d8;border-radius:30px;padding:6px 13px;font-weight:bold;white-space:nowrap}
+.row span.off{background:#dce8ff}
+small{display:block;color:#536359;font-size:13px}
+.row small{margin-top:4px}
+.empty{padding:36px 0;text-align:center}
+#clear{font-size:14px;padding:8px;color:#9d3621}
+#clear[hidden]{display:none}
+@media(hover:hover){
+.outline:hover,#close:hover{background:var(--yellow)}
+#roll:hover{transform:translateY(-3px);box-shadow:0 7px 0 var(--paper),0 9.5px 0 var(--ink)}
+}
+#roll:active,.outline:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#bird{transform-origin:280px 300px;animation:bob 3.6s ease-in-out infinite}
+#bat{transform-origin:153px 265px;animation:wave 3.6s ease-in-out infinite}
+#eyes{transform-origin:260px 237px;animation:blink 5s infinite}
+#sleep,#happy,.rest #eyes,.rest #smile,.go #eyes,.rest .stars{display:none}
+.rest #sleep,.go #happy{display:block}
+.rest #bird{animation-duration:5s}
+.rolling #bird{animation:tumble .65s ease-in-out}
+.rolling #roll .icon{animation:spin .65s ease-in-out}
+.reveal h1,.reveal #bird{animation:pop .44s ease-out}
+@keyframes bob{50%{transform:translateY(-7px) rotate(1.5deg)}}
+@keyframes wave{50%{transform:rotate(-6deg)}}
+@keyframes blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+@keyframes tumble{22%{transform:translateY(14px) scale(1.06,.88)}60%{transform:translateY(-13px) rotate(-10deg)}84%{transform:translateY(4px) rotate(4deg)}}
+@keyframes spin{to{transform:rotate(540deg)}}
+@keyframes pop{0%{scale:.89}55%{scale:1.04}100%{scale:1}}
+@media (max-width:760px){
+main{width:min(91%,530px);padding:22px 0}
+header{margin-bottom:21px}
+.brand{font-size:20px;gap:6px}
+.outline{padding:8px 12px;font-size:13px;gap:6px}
+.hero{height:clamp(450px,139cqw,640px);border-radius:23px;box-shadow:3px 4px 0}
+.stage{top:auto;bottom:0;left:-135%;width:243%;height:127%}
+.mascot{width:94%;height:auto;top:auto;bottom:16%;right:2%}
+.copy{inset:0}
+.content{width:100%;align-items:center;justify-content:flex-start;padding:7cqw 0}
+.date{font-size:max(13px,3.45cqw)}
+h1{font-size:9.25cqw;margin:4cqw 0 0;line-height:1.12;text-align:center;transform:skew(-5deg)}
+.last{display:inline-table;margin:0}
+.swoosh{width:87%}
+#roll{margin-top:auto;width:83%;height:15.5cqw;min-height:50px;max-height:70px;font-size:clamp(18px,5.4cqw,24px);border-radius:17px;box-shadow:0 3px 0 var(--paper),0 5px 0 var(--ink)}
+.caption{margin-top:24px}.caption span{display:none}
+}
+@media(min-width:505px) and (max-width:760px){.mascot{width:84%;right:7%}.content{padding:5cqw 0}h1{margin-top:3cqw}}
+@media(max-width:370px){.mascot{bottom:18%;width:94%;right:2%}.content{padding:8cqw 0}h1{margin-top:6cqw}.brand{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*,#bird,#bat,#eyes,.rolling #roll .icon,.reveal h1,.reveal #bird,.rolling #bird{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="clock" viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 9a9 9 0 1 1 .2 7M12 7v5l3 2"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18M8 15h2m4 0h2"/></symbol>
+<symbol id="dice" viewBox="0 0 32 32"><g transform="rotate(-15 16 16)"><rect x="4" y="4" width="24" height="24" rx="5" fill="currentColor"/><path stroke="#142f28" stroke-width="4" d="M10 10h.1M22 10h.1M16 16h.1M10 22h.1M22 22h.1"/></g></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 56 46" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M2 26h7m-3-7h9m-1-7h6"/>
+<g transform="rotate(42 29 24)"><path d="M20 29 10 7Q12 1 21 5Q29-1 37 5Q45 1 48 7L38 29" fill="#ffdf55"/><path d="m21 5 5 23M37 5l-5 23M15 18h28" stroke-width="2.4"/><path d="M19 27h20v5a10 10 0 0 1-20 0Z" fill="#fffdf4"/><path d="M20 31h18"/></g></svg>
+羽球决定器</div>
+<button id="openHistory" class="outline" aria-haspopup="dialog"><svg class="icon"><use href="#clock"/></svg>历史记录</button>
+</header>
+<section class="hero" id="hero" aria-label="随机决定">
+<svg class="stage" viewBox="0 0 1060 510" preserveAspectRatio="none" aria-hidden="true">
+<path d="M332 524 1080 283V534" fill="#61cc99" stroke="var(--ink)" stroke-width="4"/>
+<path d="M380 543 1085 317M654 559l463-155M660 418l372 118M842 359l344 92" fill="none" stroke="#fffef1" stroke-width="9"/>
+<path d="M370 542 1085 312" stroke="var(--ink)" stroke-opacity=".1" stroke-width="8"/>
+</svg>
+<svg class="mascot" viewBox="0 0 570 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke="var(--ink)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="#fffdf2">
+<defs>
+<pattern id="strings" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M7 0v14M0 7h14" stroke-width="1.8" stroke-opacity=".8"/></pattern>
+<path id="spark" d="M0 -24Q3 -3 18 0Q3 2 0 24Q-3 3 -18 0Q-3 -3 0 -24Z" stroke-width="3.7"/>
+<g id="shoe">
+<path d="M-23 -22Q-14 -33 0 -23Q9 -19 16 -24Q24 -28 27 -18L39 18Q41 33 27 35L-53 35Q-73 36 -74 21Q-76 6 -61 0Q-51 -4 -36 -5Z" fill="#ff643e"/>
+<path d="M-72 18Q-38 26 38 17Q44 34 30 36H-53Q-76 36 -72 18Z" stroke-width="4"/>
+<path d="m-34 -7 8 11m4-18 9 10" stroke-width="4"/>
+<path d="M-4 11Q8 2 27 -3" stroke="#fffdf2" stroke-width="7"/>
+<path d="M-72 13Q-70 1 -51 -1Q-42 4 -42 19L-72 16" stroke-width="3.6"/>
+</g>
+</defs>
+<g class="stars">
+<use href="#spark" transform="translate(132 64) rotate(13) scale(.85)"/>
+<use href="#spark" transform="translate(501 102) rotate(10) scale(1.1)" fill="#fff"/>
+<use href="#spark" transform="translate(63 337) rotate(-9) scale(.82)"/>
+<path d="m26 94 12 14M55 81l5 16M9 125l15 7" stroke-width="5"/>
+</g>
+<g stroke-width="4.5"><path d="M468 294l46-10m-35 28 13-2M103 278l-24 4M115 290l-14 3"/>
+<path d="M413 386q23-6 29-26t30-13q17-26 40-14t12 32q24 13 6 29t-54 4q-14 11-31 0Z"/>
+<path d="M482 347q10 4 12 14m-58 40-26-4" fill="none" stroke-width="3.5"/></g>
+<ellipse cx="280" cy="432" rx="120" ry="12" fill="#142f28" stroke="none" transform="rotate(-5 280 432)"/>
+<g id="bird">
+<g stroke-width="15" fill="none">
+<path d="M239 294Q239 343 175 369M294 307Q319 369 382 328"/>
+<path d="M206 241Q173 289 147 259M345 242Q412 300 464 233"/>
+</g>
+<g transform="translate(180 374) rotate(24)">
+<path d="M-17 -9V-40H13V-8Z" stroke-width="4.5"/><path d="M-15 -31H11" stroke-width="4"/>
+<use href="#shoe"/></g>
+<g transform="translate(389 343) rotate(-66)">
+<path d="M-17 -9V-42H13V-8Z" stroke-width="4.5"/><path d="M-15 -33H11" stroke-width="4"/>
+<use href="#shoe"/></g>
+<g id="bat">
+<g transform="translate(154 271) rotate(-26)">
+<path d="M0 -104V29" stroke-width="11"/><path d="M0 -109V12" stroke="#fffdf4" stroke-width="3"/>
+<ellipse cy="-147" rx="47" ry="61" fill="var(--red)" stroke-width="5"/>
+<ellipse cy="-147" rx="38" ry="51" stroke-width="3.8"/>
+<ellipse cy="-147" rx="38" ry="51" fill="url(#strings)" stroke="none"/>
+<rect x="-9" y="-23" width="18" height="67" rx="6" fill="var(--mint)" stroke-width="4"/>
+<path d="m-7 26 14-6m-14 16 14-6" stroke-width="3"/>
+</g>
+<path d="M147 243q-14-8-20 2t-4 12q-5 9 4 16q-1 10 12 12q11 8 24-3q11-10 2-24l-7-14q-4-8-11-1Z" stroke-width="4.6"/>
+<path d="M147 243q-5 4-2 13l5 8m-24-7 9-3m-6 19 10-4" stroke-width="3.6" fill="none"/>
+</g>
+<g transform="translate(473 221) rotate(17)" stroke-width="4.6">
+<path d="M-14 24Q-30 19 -27 1Q-29-11 -20-13Q-18-29 -5-23Q3-33 12-23Q25-23 24-10Q34-5 25 10Q17 26 0 26Z"/>
+<path d="M-20-12Q-5-15 -6 0L-7 5M-5-22v9M12-21l-3 9M23-9l-3 6" stroke-width="3.4" fill="none"/></g>
+<g transform="rotate(12 274 233)">
+<path d="M344 178Q382 128 417 139L462 141L442 154L456 166Q413 158 364 192Q411 181 456 205L438 212L443 229Q394 202 352 204Z" fill="var(--red)" stroke-width="4.8"/>
+<path d="M349 184q19-16 31-8q15 13-5 30l-23-3Z" fill="var(--red)"/>
+<path d="M183 196 116 81Q123 53 172 61Q194 36 238 50Q269 27 306 48Q353 34 373 57Q412 47 430 75L361 194Z"/>
+<path d="M127 93Q269 54 416 93M160 151Q279 125 389 150" stroke-width="4" fill="none"/>
+<path d="m172 61 47 128m19-138 15 134m53-136-16 135m83-126-49 130" fill="none" stroke-width="5"/>
+<path d="M181 194Q180 161 270 161Q363 161 364 191L363 236Q361 321 273 325Q190 325 180 243Z"/>
+<path d="M358 209Q356 294 279 308Q224 319 194 279Q217 323 274 322Q354 320 360 239Z" fill="#eadfc3" stroke="none"/>
+<path d="M176 186Q174 175 185 172Q266 150 358 171Q370 174 368 184L367 207Q365 217 356 214Q276 193 183 216Q173 218 174 207Z" fill="var(--red)"/>
+<path d="M179 196Q266 173 363 195" stroke="#fffae8" stroke-width="6" fill="none"/>
+<g id="eyes" fill="var(--ink)" stroke="none">
+<ellipse cx="226" cy="238" rx="8" ry="14"/><ellipse cx="292" cy="235" rx="8" ry="14"/></g>
+<g id="happy" stroke-width="7" fill="none"><path d="M214 244q8-24 23-8M280 236q9-17 23 3"/></g>
+<g fill="#ff8861" stroke="none"><ellipse cx="208" cy="262" rx="14" ry="8"/><ellipse cx="317" cy="254" rx="14" ry="8"/></g>
+<g id="smile" stroke-width="4.5">
+<path d="M238 258Q259 265 285 253Q283 291 263 291Q244 291 238 258Z" fill="var(--ink)"/>
+<path d="M246 277Q259 266 280 274Q266 305 246 277Z" fill="var(--red)" stroke-width="3"/></g>
+<g id="sleep" fill="none"><path d="M214 235q11 13 23-1m43-3q12 13 24-1m-57 34q14 16 29-2"/>
+<path d="M439 100h16l-16 18h16m-4-65h25l-25 27h25" stroke-width="7"/></g>
+</g>
+</g>
+</svg>
+<svg class="grain" aria-hidden="true"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".73" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noise)"/></svg>
+<div class="copy"><div class="content">
+<div class="date"><svg class="icon"><use href="#cal"/></svg><time id="today"></time><i></i><span id="weekday"></span></div>
+<h1 aria-live="polite" aria-atomic="true"><span id="first">今天打不打</span><span class="last"><span id="last">羽毛球？</span><svg class="swoosh" viewBox="0 0 250 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 14Q104 -7 246 6Q250 7 245 10Q112 7 9 22Q-3 23 4 14Z"/><path d="M105 17Q153 8 224 13L226 16Z"/></svg></span></h1>
+<button id="roll"><svg class="icon" aria-hidden="true"><use href="#dice"/></svg><span id="rollText">帮我决定</span></button>
+</div></div>
+</section>
+<p class="caption"><strong>打球 50% · 休息 50%</strong><span>按 <kbd>空格键</kbd> 快速决定</span></p>
+</main>
+<dialog id="records" aria-labelledby="recordTitle">
+<div class="dialogtop"><h2 id="recordTitle">历史记录</h2><button id="close" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+<ul id="history"></ul>
+<div class="dialogtop"><small id="note"></small><button id="clear">清空记录</button></div>
+</dialog>
+<script>
+(()=>{
+  const byId=id=>document.getElementById(id);
+  const hero=byId('hero'), roll=byId('roll'), modal=byId('records'), clear=byId('clear');
+  const key='shuttle-decider-v1';
+  let history=[], saved=true, busy=false, confirming=false, popTimer;
+  const valid=p=>Number.isInteger(p)&&p>=0&&p<=100;
+  try{
+    const data=JSON.parse(localStorage.getItem(key));
+    if(Array.isArray(data?.list)) history=data.list.filter(item=>item&&valid(item.p)&&typeof item.go==='boolean'&&Number.isFinite(new Date(item.time).getTime())).slice(0,30);
+  }catch{saved=false}
+  function save(){
+    try{localStorage.setItem(key,JSON.stringify({list:history}));saved=true}catch{saved=false}
+  }
+  function showDate(d=new Date()){
+    byId('today').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
+    byId('weekday').textContent='星期'+'日一二三四五六'[d.getDay()];
+  }
+  function decide(){
+    if(busy||modal.open)return;
+    busy=true;
+    clearTimeout(popTimer);
+    const go=Math.random()<0.5, now=new Date();
+    showDate(now);
+    hero.className='hero rolling';
+    byId('rollText').textContent='决定中…';
+    roll.setAttribute('aria-disabled','true');
+    byId('openHistory').disabled=true;
+    setTimeout(()=>{
+      hero.className='hero reveal '+(go?'go':'rest');
+      byId('first').textContent=go?'今天就去':'今天好好';
+      byId('last').textContent=go?'打球！':'休息！';
+      byId('rollText').textContent='再来一次';
+      history.unshift({time:now.getTime(),p:50,go});
+      history=history.slice(0,30);
+      save();
+      byId('openHistory').disabled=false;
+      roll.removeAttribute('aria-disabled');
+      busy=false;
+      popTimer=setTimeout(()=>hero.classList.remove('reveal'),500);
+    },matchMedia('(prefers-reduced-motion: reduce)').matches?0:650);
+  }
+  function renderHistory(){
+    const list=byId('history');
+    list.replaceChildren();
+    confirming=false;
+    clear.hidden=!history.length;
+    clear.textContent='清空记录';
+    byId('note').textContent=saved?'本机保留最近 30 次决定':'浏览器存储不可用，仅本次有效';
+    if(!history.length){
+      const empty=document.createElement('li');empty.className='empty';empty.textContent='还没有做过决定';list.append(empty);
+    }
+    for(const item of history){
+      const li=document.createElement('li'), date=document.createElement('div'), detail=document.createElement('small'), result=document.createElement('span');
+      li.className='row';
+      date.textContent=new Date(item.time).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+      detail.textContent='打球概率 '+item.p+'%';
+      date.append(detail);
+      result.textContent=item.go?'去打球':'休息';
+      if(!item.go)result.className='off';
+      li.append(date,result);list.append(li);
+    }
+  }
+  roll.onclick=decide;
+  byId('openHistory').onclick=()=>{renderHistory();modal.showModal();byId('history').scrollTop=0};
+  byId('close').onclick=()=>modal.close();
+  modal.onclick=e=>{
+    if(e.target!==modal)return;
+    const r=modal.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();
+  };
+  clear.onclick=()=>{
+    if(!confirming){confirming=true;clear.textContent='确认清空？';return}
+    history=[];save();renderHistory();byId('close').focus();
+  };
+  document.addEventListener('keydown',e=>{
+    if(e.code!=='Space'||modal.open||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('button'))return;
+    e.preventDefault();if(!e.repeat)decide();
+  });
+  showDate();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)showDate()});
+  setInterval(()=>showDate(),60000);
+})();
+</script>
+</body>
+</html>
+
+
